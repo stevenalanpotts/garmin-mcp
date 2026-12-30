@@ -1,0 +1,91 @@
+{
+  "name": "garmin-mcp",
+  "version": "1.1.2",
+  "description": "Read-only MCP server for the Garmin Connect Personal API. Run it locally or host it on Cloudflare Workers.",
+  "author": "Hannu Tapanila",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hannta/garmin-connect-personal-api-mcp.git"
+  },
+  "homepage": "https://github.com/hannta/garmin-connect-personal-api-mcp#readme",
+  "keywords": [
+    "mcp",
+    "garmin",
+    "garmin-connect",
+    "health",
+    "running"
+  ],
+  "mcpName": "io.github.hannta/garmin-connect-personal-api-mcp",
+  "type": "module",
+  "bin": {
+    "garmin-connect-personal-api-mcp": "dist/cli.mjs"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "dist/THIRD-PARTY-LICENSES.txt",
+    "docs/LOCAL.md",
+    "docs/AGENT-SETUP.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "tsx scripts/build-cli.ts",
+    "prepack": "npm run build",
+    "types": "wrangler types --env-file .dev.vars.example",
+    "types:check": "wrangler types --check --env-file .dev.vars.example",
+    "typecheck": "tsc -p . && tsc -p src/local && tsc -p test && tsc -p test/worker && tsc -p scripts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run types:check && npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "today": "tsx scripts/today.ts"
+  },
+  "cloudflare": {
+    "bindings": {
+      "GARMIN_API_KEY": {
+        "description": "Garmin Connect Personal API key. Create it in Garmin Connect on the web under **Personal API Key**. It is shown only once and expires (30 days – 1 year)."
+      },
+      "OWNER_PASSPHRASE": {
+        "description": "Passphrase you enter once when connecting an MCP client (at least 16 characters; changing it signs out every connected app). Generate a strong one with `openssl rand -base64 32` and keep it in a password manager."
+      },
+      "OAUTH_KV": {
+        "description": "KV namespace for OAuth clients, grants and tokens."
+      },
+      "GARMIN_KV": {
+        "description": "KV namespace for the cached Garmin access token, failed sign-in counters and small caches."
+      }
+    }
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@types/node": "24.19.2",
+    "agents": "0.37.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0",
+    "zod": "4.6.7"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261216.1": true
+  }
+}
